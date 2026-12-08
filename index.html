@@ -48,14 +48,35 @@ button.secondary{border:0;border-radius:10px;padding:12px 18px;background:#e7eff
 .report-note{font-size:11px;color:#536774;margin-top:12px}
 #qr{margin:12px auto;width:100px;min-height:20px;text-align:center}
 .sign{display:flex;justify-content:space-between;margin-top:38px;font-size:12px;font-weight:600}
+.bill-tools{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:14px}
+.bill-tools label{font-size:13px;font-weight:650}
+.bill-summary{margin-top:12px;padding:12px;background:#edf4f7;border-radius:10px;display:flex;gap:18px;flex-wrap:wrap;font-weight:700}
+
+.bill-pick-table th:first-child,.bill-pick-table td:first-child{width:64px;text-align:center}
+.bill-pick-table input[type=checkbox]{width:18px;height:18px;margin:0}
+.bill-pick-table input[type=number]{width:120px;min-width:90px;margin:0}
+.bill-head h1{font-size:23px}
+.bill-head p{margin:3px}
+.bill-meta-grid{display:grid;grid-template-columns:1fr 1fr;gap:5px 18px;margin:14px 0;font-size:14px}
+.bill-meta-grid div{padding:3px 0}
+.bill-totals-line{display:flex;justify-content:space-between;gap:20px}
+
+#billReceipt{display:none}
+.bill-head{text-align:center;border-bottom:3px solid var(--green);padding-bottom:12px}
+.bill-head h1{margin:0;color:var(--blue)}
+.bill-total{margin:16px 0 0 auto;width:min(100%,320px)}
+.bill-total div{display:flex;justify-content:space-between;padding:6px;border-bottom:1px solid var(--line)}
+@media(max-width:650px){.bill-tools{grid-template-columns:1fr 1fr}}
 @media(max-width:650px){main{padding:8px}.panel{padding:12px}.grid{grid-template-columns:1fr}.brand h1{font-size:19px}table{font-size:12px}th,td{padding:6px 3px}.range{white-space:normal}}
 @media print{
   body{background:#fff}
   main{max-width:none;padding:0}
-  .noprint,#entry{display:none!important}
-  #report{display:block!important}
+  .noprint,#entry,#report{display:none!important}
+  body.print-bill #billReceipt{display:block!important}
+  body.print-report #report{display:block!important}
+  body.print-report #billReceipt{display:none!important}
   .panel{border:0;box-shadow:none;padding:0}
-  .report-head{margin-top:0}
+  .report-head{margin-top:0}\n  .bill-head{margin-top:0}\n  .bill-pick-wrap{display:block}
   .rep-cat-row td{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
 </style>
@@ -88,18 +109,47 @@ button.secondary{border:0;border-radius:10px;padding:12px 18px;background:#e7eff
   <label>रेफरेंस डॉक्टर<input id="doctor" placeholder="डॉक्टर का नाम (वैकल्पिक)"></label>
  </div>
 
- <h2 style="margin-top:18px">पैथोलॉजी टेस्ट एंट्री (Pathology Parameters)</h2>
- <p class="small">जिन टेस्ट की रिपोर्ट बनानी है, केवल उन्हीं के Result भरें। खाली छोड़े गए टेस्ट फाइनल प्रिंट रिपोर्ट में नहीं दिखेंगे।</p>
+ <h2 style="margin-top:20px">बिलिंग विवरण (Billing & Payment)</h2>
+ <p class="small">जिन टेस्ट का Rate भरेंगे, वे बिल में शामिल होंगे। पहले बिल बनाएं, उसके बाद रिपोर्ट के Results भरें।</p>
+ <h3 style="margin:14px 0 6px;color:var(--green)">टेस्ट चुनें और रेट डालें (Select Tests & Enter Rates)</h3>
+ <div class="bill-pick-wrap" style="overflow-x:auto;margin:12px 0">
+  <table class="bill-pick-table">
+   <thead><tr><th>चुनें</th><th>Test Name</th><th>Amount (₹)</th></tr></thead>
+   <tbody id="billingTestList"></tbody>
+  </table>
+ </div>
+ <div class="bill-tools">
+  <label>बिल की तारीख<input id="billDate" type="date"></label>
+  <label>Discount (₹)<input id="discount" type="number" min="0" step="0.01" value="0" oninput="updateBilling()"></label>
+  <label>Received Amount (₹)<input id="received" type="number" min="0" step="0.01" value="0" oninput="updateBilling()"></label>
+  <label>Payment Mode<select id="payMode"><option>Cash</option><option>UPI</option><option>Card</option><option>Bank Transfer</option><option>Other</option></select></label>
+ </div>
+ <div class="bill-summary">
+  <span>Subtotal: ₹ <span id="billSubtotal">0.00</span></span>
+  <span>Net Amount: ₹ <span id="billNet">0.00</span></span>
+  <span>Balance Due: ₹ <span id="billDue">0.00</span></span>
+ </div>
 
- <div class="tabs" id="catTabs"></div>
- <div id="panelsContainer"></div>
+ <h2 id="reportEntryHeading" style="margin-top:18px;display:none">पैथोलॉजी टेस्ट एंट्री (Pathology Parameters)</h2>
+ <p id="reportEntryHelp" class="small" style="display:none">बिल में चुने गए टेस्ट के Results भरें।</p>
+
+ <div class="tabs" id="catTabs" style="display:none"></div>
+ <div id="panelsContainer" style="display:none"></div>
 
  <div class="actions" style="margin-top:16px">
-  <button class="primary" onclick="makeReport()">रिपोर्ट तैयार करें (Generate Report)</button>
+  <button class="primary" id="stageAction" onclick="makeBill()">बिल बनाएं (Generate Bill)</button>
   <button class="secondary" onclick="resetForm()">फॉर्म साफ करें (Reset)</button>
  </div>
 </section>
 
+<section class="panel" id="billReceipt">
+ <div class="bill-head"><h1>माँ कात्यायनी डायग्नोस्टिक</h1><p>Complete Pathology &amp; Hematology Laboratory</p><p>जैनामोड़, मेन मार्केट, BOKARO, Jharkhand</p><h2>PAYMENT RECEIPT</h2></div>
+ <div class="report-meta" id="billMeta"></div>
+ <table><thead><tr><th>Test Name</th><th>Amount (₹)</th></tr></thead><tbody id="billRows"></tbody></table>
+ <div class="bill-total" id="billTotals"></div><p id="billPaymentInfo"></p>
+ <div class="sign"><span>मरीज / प्राप्तकर्ता</span><span>अधिकृत हस्ताक्षर एवं मुहर</span></div>
+ <div class="actions noprint" style="margin-top:16px"><button class="primary" onclick="printBill()">Print / Save Bill PDF</button><button class="primary" onclick="proceedToReport()">आगे रिपोर्ट भरें (Continue to Report)</button><button class="secondary" onclick="backFromBill()">वापस एडिट करें</button></div>
+</section>
 <section class="panel" id="report">
  <div class="report-head">
   <h1>माँ कात्यायनी डायग्नोस्टिक</h1>
@@ -119,7 +169,7 @@ button.secondary{border:0;border-radius:10px;padding:12px 18px;background:#e7eff
  <div class="sign"><span>प्राप्तकर्ता / मरीज</span><span>अधिकृत हस्ताक्षर एवं मुहर (Lab Technologist / Pathologist)</span></div>
  <p class="report-note">नोट: परिणामों की चिकित्सकीय व्याख्या और अंतिम सत्यापन अधिकृत लैब प्रोफेशनल द्वारा किया जाना चाहिए। Reference intervals लैब के analyzer एवं SOP के अनुसार सत्यापित हैं।</p>
  <div class="actions noprint" style="margin-top:16px">
-  <button class="primary" onclick="window.print()">Print / Save PDF</button>
+  <button class="primary" onclick="printReport()">Print / Save PDF</button>
   <button class="secondary" onclick="backToEdit()">वापस एडिट करें</button>
  </div>
 </section>
@@ -304,6 +354,7 @@ function refresh() {
     badge.textContent = `Differential Sum: ${Math.round(diffSum * 10) / 10}%`;
     badge.className = 'diff-badge ' + (!diffEntered ? '' : (Math.abs(diffSum - 100) < 0.1 ? 'diff-ok' : 'diff-warn'));
   }
+  updateBilling();
 }
 
 function esc(s) {
@@ -324,7 +375,10 @@ function renderQR(qrText) {
   document.head.appendChild(script);
 }
 
+let billGenerated = false;
+
 function makeReport() {
+  if (!billGenerated) { alert('पहले Billing पूरी करके बिल बनाएं।'); return; }
   const name = document.getElementById('name').value.trim();
   if (!name) { alert('कृपया मरीज का नाम भरें।'); return; }
 
@@ -385,7 +439,70 @@ function makeReport() {
   window.scrollTo(0, 0);
 }
 
+function money(n) { return (Number(n) || 0).toLocaleString('en-IN', {minimumFractionDigits:2, maximumFractionDigits:2}); }
+function buildBillingList() {
+  const tbody=document.getElementById('billingTestList');
+  tbody.innerHTML=allTests.map((t,i)=>`<tr>
+    <td><input type="checkbox" id="pick${i}" aria-label="Select ${esc(t[1])}" onchange="updateBilling()"></td>
+    <td>${esc(t[1])}</td>
+    <td><input type="number" min="0" step="0.01" id="price${i}" value="0" aria-label="${esc(t[1])} rate" oninput="updateBilling()"></td>
+  </tr>`).join('');
+}
+function billData() {
+  let items = [];
+  allTests.forEach((t,i) => {
+    const selected=document.getElementById('pick'+i)?.checked;
+    const rate=Math.max(0,Number(document.getElementById('price'+i)?.value)||0);
+    if(selected) items.push({index:i,name:t[1],rate,amount:rate});
+  });
+  const subtotal=items.reduce((a,x)=>a+x.amount,0);
+  const discount=Math.min(subtotal,Math.max(0,Number(document.getElementById('discount').value)||0));
+  const net=Math.max(0,subtotal-discount);
+  const received=Math.min(net,Math.max(0,Number(document.getElementById('received').value)||0));
+  return {items,subtotal,discount,net,received,due:net-received};
+}
+function updateBilling() {
+  const b=billData();
+  document.getElementById('billSubtotal').textContent=money(b.subtotal);
+  document.getElementById('billNet').textContent=money(b.net);
+  document.getElementById('billDue').textContent=money(b.due);
+}
+function makeBill() {
+  const name=document.getElementById('name').value.trim();
+  const b=billData();
+  if(!name){alert('कृपया मरीज का नाम भरें।');return;}
+  if(!b.items.length){alert('बिल बनाने के लिए टेस्ट के Rate भरें।');return;}
+  const id=document.getElementById('pid').value.trim() || ('MKD-'+Date.now().toString().slice(-7));
+  document.getElementById('billMeta').className='bill-meta-grid';
+  document.getElementById('billMeta').innerHTML=`<div>Receipt No. : <b>${esc(id)}</b></div><div>Date : <b>${esc(document.getElementById('billDate').value)}</b></div><div>Receive With Thanks from : <b>${esc(name)}</b></div><div>Lab. No. : <b>${esc(id)}</b></div><div>Referred Name : <b>${esc(document.getElementById('doctor').value||'Self / Direct')}</b></div><div>Age/Sex : <b>${esc(document.getElementById('age').value||'—')} Years / ${esc(document.getElementById('sex').selectedOptions[0].text)}</b></div><div>Total Amount : <b>₹ ${money(b.subtotal)}</b></div><div>Net Amount : <b>₹ ${money(b.net)}</b></div><div>Discount : <b>₹ ${money(b.discount)}</b></div><div>Advance : <b>₹ ${money(b.received)}</b></div>`;
+  document.getElementById('billRows').innerHTML=b.items.map(x=>`<tr><td>${esc(x.name)}</td><td>${money(x.amount)}</td></tr>`).join('');
+  document.getElementById('billTotals').innerHTML=`<div><span>Total</span><b>₹ ${money(b.subtotal)}</b></div><div><span>Discount</span><b>₹ ${money(b.discount)}</b></div><div><span>Net Amount</span><b>₹ ${money(b.net)}</b></div><div><span>Received / Advance</span><b>₹ ${money(b.received)}</b></div><div><span>Balance</span><b>₹ ${money(b.due)}</b></div>`;
+  document.getElementById('billPaymentInfo').textContent='Payment Mode: '+document.getElementById('payMode').value;
+  billGenerated = true;
+  document.getElementById('entry').style.display='none';document.getElementById('report').style.display='none';document.getElementById('billReceipt').style.display='block';window.scrollTo(0,0);
+}
+function printBill(){document.body.classList.remove('print-report');document.body.classList.add('print-bill');window.print();}
+function printReport(){document.body.classList.remove('print-bill');document.body.classList.add('print-report');window.print();}
+function backFromBill(){document.body.classList.remove('print-bill');document.getElementById('entry').style.display='block';document.getElementById('billReceipt').style.display='none';const h=[...document.querySelectorAll('#entry h2')].find(x=>x.textContent.includes('Billing & Payment'));if(h){let n=h;for(let i=0;i<4&&n;i++){n.style.display='';n=n.nextElementSibling;}}window.scrollTo(0,0);}
+function proceedToReport(){
+  document.body.classList.remove('print-bill');
+  document.getElementById('billReceipt').style.display='none';
+  document.getElementById('entry').style.display='block';
+  const billingHeading=[...document.querySelectorAll('#entry h2')].find(h=>h.textContent.includes('Billing & Payment'));
+  if(billingHeading){ let node=billingHeading; for(let i=0;i<4 && node;i++){node.style.display='none';node=node.nextElementSibling;} }
+  document.getElementById('reportEntryHeading').style.display='';
+  document.getElementById('reportEntryHelp').style.display='';
+  document.getElementById('catTabs').style.display='flex';
+  document.getElementById('panelsContainer').style.display='block';
+  const stageBtn=document.getElementById('stageAction');
+  stageBtn.textContent='रिपोर्ट तैयार करें (Generate Report)';
+  stageBtn.onclick=makeReport;
+  window.scrollTo(0,0);
+  document.getElementById('panelsContainer').scrollIntoView({behavior:'smooth',block:'start'});
+}
+
 function backToEdit() {
+  document.body.classList.remove('print-report');
   document.getElementById('entry').style.display = 'block';
   document.getElementById('report').style.display = 'none';
   window.scrollTo(0, 0);
@@ -394,13 +511,18 @@ function backToEdit() {
 function resetForm() {
   if (confirm('सभी भरी हुई जानकारी साफ करें?')) {
     document.querySelectorAll('#entry input').forEach(x => { if (x.type !== 'date') x.value = ''; });
+    billGenerated = false;
     document.getElementById('sex').value = 'M';
+    document.querySelectorAll('#entry .rate-input').forEach(x=>x.value='0');
+    document.getElementById('discount').value='0';document.getElementById('received').value='0';
     refresh();
   }
 }
 
 buildUI();
+buildBillingList();
 document.getElementById('date').value = new Date().toISOString().slice(0, 10);
+document.getElementById('billDate').value = new Date().toISOString().slice(0, 10);
 refresh();
 </script>
 </body>
