@@ -1,0 +1,407 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>माँ कात्यायनी डायग्नोस्टिक – Pathology Report System</title>
+<style>
+:root{--blue:#164e78;--green:#16816f;--ink:#172b3a;--muted:#60717d;--line:#d8e2e8;--bg:#f2f6f8}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px system-ui,-apple-system,"Noto Sans Devanagari",sans-serif}
+main{max-width:960px;margin:auto;padding:14px}
+.panel{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px;margin:0 0 14px;box-shadow:0 2px 10px #18394a0b}
+.brand{display:flex;gap:12px;align-items:center;border-bottom:3px solid var(--green);padding-bottom:12px}
+.logo{width:64px;height:64px;flex:none}
+.brand h1{font-size:23px;line-height:1.2;margin:0;color:var(--blue)}
+.brand p{margin:5px 0 0;color:var(--muted);font-size:13px}
+h2{font-size:18px;margin:0 0 12px;color:var(--blue)}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+label{display:block;font-size:13px;font-weight:650;color:#405563}
+input,select,textarea{width:100%;padding:10px;border:1px solid #cbd8df;border-radius:9px;margin-top:5px;font:inherit;background:white;color:var(--ink)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0;padding:8px;background:#edf4f7;border-radius:10px}
+.tab-btn{border:1px solid #cbd8df;background:#fff;color:var(--blue);padding:7px 12px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer}
+.tab-btn.active{background:var(--blue);color:#fff;border-color:var(--blue)}
+.cat-card{border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:14px;background:#fcfdfe}
+.cat-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;border-bottom:2px solid #e3edf2;padding-bottom:6px}
+.cat-header h3{margin:0;font-size:16px;color:var(--green)}
+.diff-badge{font-size:12px;font-weight:700;padding:3px 8px;border-radius:6px;background:#e7eff3;color:#21465c}
+.diff-ok{background:#dcfce7;color:#166534}
+.diff-warn{background:#fef3c7;color:#92400e}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left}
+th{background:#edf4f7;color:#24475b}
+td input{padding:7px 9px;margin:0;min-width:85px}
+.range{white-space:nowrap;color:#425b69}
+.flag{font-weight:750}
+.high{color:#b42318}.low{color:#b54708}.normal{color:#16804a}
+.small{font-size:12px;color:var(--muted);line-height:1.45}
+.actions{display:flex;gap:9px;flex-wrap:wrap}
+button.primary{border:0;border-radius:10px;padding:12px 18px;background:var(--blue);color:#fff;font-weight:700;font-size:14px;cursor:pointer}
+button.secondary{border:0;border-radius:10px;padding:12px 18px;background:#e7eff3;color:#21465c;font-weight:700;font-size:14px;cursor:pointer}
+#report{display:none}
+.report-head{text-align:center;border-bottom:3px solid var(--green);padding-bottom:10px}
+.report-head h1{margin:0;color:var(--blue);font-size:25px}
+.report-head p{margin:4px}
+.report-title{display:inline-block;margin-top:6px;padding:4px 12px;background:#edf4f7;color:var(--blue);border-radius:6px;font-weight:700;font-size:14px}
+.report-meta{display:grid;grid-template-columns:1fr 1fr;gap:6px 16px;margin:12px 0;font-size:13px}
+.report-meta div{padding:4px 0;border-bottom:1px dotted #b9c8d0}
+.rep-cat-row td{background:#edf4f7!important;color:var(--blue);font-weight:750;font-size:13.5px;padding:7px 6px;border-top:1.5px solid #b9c8d0}
+.report-note{font-size:11px;color:#536774;margin-top:12px}
+#qr{margin:12px auto;width:100px;min-height:20px;text-align:center}
+.sign{display:flex;justify-content:space-between;margin-top:38px;font-size:12px;font-weight:600}
+@media(max-width:650px){main{padding:8px}.panel{padding:12px}.grid{grid-template-columns:1fr}.brand h1{font-size:19px}table{font-size:12px}th,td{padding:6px 3px}.range{white-space:normal}}
+@media print{
+  body{background:#fff}
+  main{max-width:none;padding:0}
+  .noprint,#entry{display:none!important}
+  #report{display:block!important}
+  .panel{border:0;box-shadow:none;padding:0}
+  .report-head{margin-top:0}
+  .rep-cat-row td{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+<main>
+<section class="panel" id="entry">
+ <div class="brand">
+  <svg class="logo" viewBox="0 0 100 100" role="img" aria-label="Microscope logo">
+   <circle cx="50" cy="50" r="48" fill="#e9f4f3"/>
+   <g fill="none" stroke="#164e78" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M39 19l18 9-8 16-18-9zM45 43l-8 20M55 29l9-9M39 63h30M26 78h52M62 63a17 17 0 0 0 17-17"/>
+    <path d="M35 63a15 15 0 0 0 15 15"/>
+   </g>
+   <circle cx="58" cy="18" r="5" fill="#16816f"/>
+  </svg>
+  <div>
+   <h1>माँ कात्यायनी डायग्नोस्टिक</h1>
+   <p>Complete Pathology &amp; Hematology Laboratory<br>जैनामोड़, मेन मार्केट, BOKARO, Jharkhand</p>
+  </div>
+ </div>
+
+ <h2 style="margin-top:16px">मरीज की जानकारी (Patient Details)</h2>
+ <div class="grid">
+  <label>मरीज का नाम *<input id="name" placeholder="पूरा नाम लिखें"></label>
+  <label>Patient ID / रिपोर्ट नं.<input id="pid" placeholder="जैसे MKD-001"></label>
+  <label>उम्र (वर्ष)<input id="age" type="number" min="0" placeholder="उम्र"></label>
+  <label>लिंग (Sex)<select id="sex"><option value="M">पुरुष (Male)</option><option value="F">महिला (Female)</option><option value="C">बच्चा / अन्य</option></select></label>
+  <label>रिपोर्ट की तारीख<input id="date" type="date"></label>
+  <label>रेफरेंस डॉक्टर<input id="doctor" placeholder="डॉक्टर का नाम (वैकल्पिक)"></label>
+ </div>
+
+ <h2 style="margin-top:18px">पैथोलॉजी टेस्ट एंट्री (Pathology Parameters)</h2>
+ <p class="small">जिन टेस्ट की रिपोर्ट बनानी है, केवल उन्हीं के Result भरें। खाली छोड़े गए टेस्ट फाइनल प्रिंट रिपोर्ट में नहीं दिखेंगे।</p>
+
+ <div class="tabs" id="catTabs"></div>
+ <div id="panelsContainer"></div>
+
+ <div class="actions" style="margin-top:16px">
+  <button class="primary" onclick="makeReport()">रिपोर्ट तैयार करें (Generate Report)</button>
+  <button class="secondary" onclick="resetForm()">फॉर्म साफ करें (Reset)</button>
+ </div>
+</section>
+
+<section class="panel" id="report">
+ <div class="report-head">
+  <h1>माँ कात्यायनी डायग्नोस्टिक</h1>
+  <p>Complete Pathology &amp; Hematology Laboratory</p>
+  <p>जैनामोड़, मेन मार्केट, BOKARO, Jharkhand</p>
+  <div class="report-title" id="repTitle">LABORATORY INVESTIGATION REPORT</div>
+ </div>
+ <div class="report-meta" id="meta"></div>
+ <table>
+  <thead>
+   <tr><th>Test Description</th><th>Result</th><th>Unit</th><th>Reference Range</th><th>Status / Flag</th></tr>
+  </thead>
+  <tbody id="reportRows"></tbody>
+ </table>
+ <div id="qr"></div>
+ <p class="small" style="text-align:center">QR कोड में केवल रिपोर्ट ID है; इसमें मरीज की व्यक्तिगत जानकारी शामिल नहीं है।</p>
+ <div class="sign"><span>प्राप्तकर्ता / मरीज</span><span>अधिकृत हस्ताक्षर एवं मुहर (Lab Technologist / Pathologist)</span></div>
+ <p class="report-note">नोट: परिणामों की चिकित्सकीय व्याख्या और अंतिम सत्यापन अधिकृत लैब प्रोफेशनल द्वारा किया जाना चाहिए। Reference intervals लैब के analyzer एवं SOP के अनुसार सत्यापित हैं।</p>
+ <div class="actions noprint" style="margin-top:16px">
+  <button class="primary" onclick="window.print()">Print / Save PDF</button>
+  <button class="secondary" onclick="backToEdit()">वापस एडिट करें</button>
+ </div>
+</section>
+</main>
+
+<script>
+// Structure: [Category, Test Name, Code, Unit, MaleLow, MaleHigh, FemaleLow, FemaleHigh, InputType('num'|'txt'), TextNormalRef]
+const allTests = [
+  // 1. CBC
+  ['CBC (Complete Blood Count)', 'Hemoglobin (Hb)', 'Hb', 'g/dL', 13.0, 17.5, 12.0, 15.5, 'num'],
+  ['CBC (Complete Blood Count)', 'Total RBC Count', 'RBC', 'million/µL', 4.5, 5.9, 4.1, 5.1, 'num'],
+  ['CBC (Complete Blood Count)', 'Hematocrit / PCV', 'HCT', '%', 41, 53, 36, 46, 'num'],
+  ['CBC (Complete Blood Count)', 'MCV', 'MCV', 'fL', 80, 100, 80, 100, 'num'],
+  ['CBC (Complete Blood Count)', 'MCH', 'MCH', 'pg', 27, 33, 27, 33, 'num'],
+  ['CBC (Complete Blood Count)', 'MCHC', 'MCHC', 'g/dL', 32, 36, 32, 36, 'num'],
+  ['CBC (Complete Blood Count)', 'RDW-CV', 'RDW', '%', 11.5, 14.5, 11.5, 14.5, 'num'],
+  ['CBC (Complete Blood Count)', 'Total WBC Count (TLC)', 'TLC', '/µL', 4000, 11000, 4000, 11000, 'num'],
+  ['CBC (Complete Blood Count)', 'Neutrophils', 'NEUT', '%', 40, 75, 40, 75, 'num'],
+  ['CBC (Complete Blood Count)', 'Lymphocytes', 'LYMPH', '%', 20, 40, 20, 40, 'num'],
+  ['CBC (Complete Blood Count)', 'Monocytes', 'MONO', '%', 2, 10, 2, 10, 'num'],
+  ['CBC (Complete Blood Count)', 'Eosinophils', 'EOS', '%', 1, 6, 1, 6, 'num'],
+  ['CBC (Complete Blood Count)', 'Basophils', 'BASO', '%', 0, 2, 0, 2, 'num'],
+  ['CBC (Complete Blood Count)', 'Platelet Count', 'PLT', '/µL', 150000, 450000, 150000, 450000, 'num'],
+  ['CBC (Complete Blood Count)', 'MPV', 'MPV', 'fL', 7.5, 12.0, 7.5, 12.0, 'num'],
+  ['CBC (Complete Blood Count)', 'ESR (Westergren)', 'ESR', 'mm/1st hr', 0, 15, 0, 20, 'num'],
+
+  // 2. Blood Sugar / Diabetes
+  ['Blood Sugar & Diabetes', 'Fasting Blood Sugar (FBS)', 'FBS', 'mg/dL', 70, 100, 70, 100, 'num'],
+  ['Blood Sugar & Diabetes', 'Post Prandial Blood Sugar (PPBS)', 'PPBS', 'mg/dL', 70, 140, 70, 140, 'num'],
+  ['Blood Sugar & Diabetes', 'Random Blood Sugar (RBS)', 'RBS', 'mg/dL', 70, 140, 70, 140, 'num'],
+  ['Blood Sugar & Diabetes', 'HbA1c (Glycosylated Hb)', 'HBA1C', '%', 4.0, 5.6, 4.0, 5.6, 'num'],
+
+  // 3. Liver Function Test (LFT)
+  ['Liver Function Test (LFT)', 'Bilirubin Total', 'TBIL', 'mg/dL', 0.2, 1.2, 0.2, 1.2, 'num'],
+  ['Liver Function Test (LFT)', 'Bilirubin Direct (Conjugated)', 'DBIL', 'mg/dL', 0.0, 0.3, 0.0, 0.3, 'num'],
+  ['Liver Function Test (LFT)', 'Bilirubin Indirect', 'IBIL', 'mg/dL', 0.2, 0.9, 0.2, 0.9, 'num'],
+  ['Liver Function Test (LFT)', 'SGOT / AST', 'SGOT', 'U/L', 5, 40, 5, 35, 'num'],
+  ['Liver Function Test (LFT)', 'SGPT / ALT', 'SGPT', 'U/L', 7, 56, 7, 45, 'num'],
+  ['Liver Function Test (LFT)', 'Alkaline Phosphatase (ALP)', 'ALP', 'U/L', 44, 147, 44, 147, 'num'],
+  ['Liver Function Test (LFT)', 'Total Protein', 'TPROT', 'g/dL', 6.0, 8.3, 6.0, 8.3, 'num'],
+  ['Liver Function Test (LFT)', 'Serum Albumin', 'ALB', 'g/dL', 3.5, 5.2, 3.5, 5.2, 'num'],
+  ['Liver Function Test (LFT)', 'Serum Globulin', 'GLOB', 'g/dL', 2.0, 3.5, 2.0, 3.5, 'num'],
+
+  // 4. Kidney Function Test (KFT)
+  ['Kidney Function Test (KFT)', 'Blood Urea', 'UREA', 'mg/dL', 15, 40, 15, 40, 'num'],
+  ['Kidney Function Test (KFT)', 'Blood Urea Nitrogen (BUN)', 'BUN', 'mg/dL', 7, 20, 7, 20, 'num'],
+  ['Kidney Function Test (KFT)', 'Serum Creatinine', 'CREAT', 'mg/dL', 0.7, 1.3, 0.6, 1.1, 'num'],
+  ['Kidney Function Test (KFT)', 'Serum Uric Acid', 'URIC', 'mg/dL', 3.5, 7.2, 2.6, 6.0, 'num'],
+  ['Kidney Function Test (KFT)', 'Serum Sodium (Na+)', 'NA', 'mmol/L', 135, 145, 135, 145, 'num'],
+  ['Kidney Function Test (KFT)', 'Serum Potassium (K+)', 'K', 'mmol/L', 3.5, 5.1, 3.5, 5.1, 'num'],
+  ['Kidney Function Test (KFT)', 'Serum Chloride (Cl-)', 'CL', 'mmol/L', 96, 106, 96, 106, 'num'],
+
+  // 5. Lipid Profile
+  ['Lipid Profile', 'Total Cholesterol', 'CHOL', 'mg/dL', 0, 200, 0, 200, 'num'],
+  ['Lipid Profile', 'Triglycerides', 'TG', 'mg/dL', 0, 150, 0, 150, 'num'],
+  ['Lipid Profile', 'HDL Cholesterol', 'HDL', 'mg/dL', 40, 60, 50, 70, 'num'],
+  ['Lipid Profile', 'LDL Cholesterol', 'LDL', 'mg/dL', 0, 100, 0, 100, 'num'],
+  ['Lipid Profile', 'VLDL Cholesterol', 'VLDL', 'mg/dL', 5, 30, 5, 30, 'num'],
+
+  // 6. Thyroid Profile
+  ['Thyroid Profile (TFT)', 'Total T3 (Triiodothyronine)', 'T3', 'ng/dL', 80, 200, 80, 200, 'num'],
+  ['Thyroid Profile (TFT)', 'Total T4 (Thyroxine)', 'T4', 'µg/dL', 4.5, 12.0, 4.5, 12.0, 'num'],
+  ['Thyroid Profile (TFT)', 'TSH (Thyroid Stimulating Hormone)', 'TSH', 'µIU/mL', 0.4, 4.2, 0.4, 4.2, 'num'],
+
+  // 7. Serology & Urine Routine
+  ['Serology & Urine Routine', 'Widal Test (S. Typhi O & H)', 'WIDAL', 'Titre', null, null, null, null, 'txt', 'Negative (< 1:80)'],
+  ['Serology & Urine Routine', 'Malaria Antigen (Pf / Pv)', 'MP', '—', null, null, null, null, 'txt', 'Negative'],
+  ['Serology & Urine Routine', 'Dengue NS1 / IgG / IgM', 'DENGUE', '—', null, null, null, null, 'txt', 'Non-Reactive'],
+  ['Serology & Urine Routine', 'Urine Colour & Appearance', 'UCOL', '—', null, null, null, null, 'txt', 'Pale Yellow / Clear'],
+  ['Serology & Urine Routine', 'Urine Protein / Albumin', 'UPROT', '—', null, null, null, null, 'txt', 'Nil / Absent'],
+  ['Serology & Urine Routine', 'Urine Sugar / Glucose', 'USUG', '—', null, null, null, null, 'txt', 'Nil / Absent'],
+  ['Serology & Urine Routine', 'Urine Pus Cells', 'UPUS', '/HPF', 0, 5, 0, 5, 'num'],
+  ['Serology & Urine Routine', 'Urine RBCs', 'URBC', '/HPF', 0, 2, 0, 2, 'num']
+];
+
+const categories = [...new Set(allTests.map(t => t[0]))];
+const tabsEl = document.getElementById('catTabs');
+const containerEl = document.getElementById('panelsContainer');
+let activeCat = 'ALL';
+
+function buildUI() {
+  // Build Filter Tabs
+  let tabHtml = `<button type="button" class="tab-btn active" onclick="filterCat('ALL', this)">सभी टेस्ट (All Panels)</button>`;
+  categories.forEach(cat => {
+    tabHtml += `<button type="button" class="tab-btn" onclick="filterCat('${cat}', this)">${cat.split(' (')[0]}</button>`;
+  });
+  tabsEl.innerHTML = tabHtml;
+
+  // Build Category Tables
+  categories.forEach((cat, cIdx) => {
+    const card = document.createElement('div');
+    card.className = 'cat-card';
+    card.dataset.cat = cat;
+    const isCBC = cat.startsWith('CBC');
+    card.innerHTML = `
+      <div class="cat-header">
+        <h3>${cat}</h3>
+        ${isCBC ? '<span id="diffBadge" class="diff-badge">Differential Sum: 0%</span>' : ''}
+      </div>
+      <div style="overflow-x:auto">
+        <table>
+          <thead><tr><th>टेस्ट का नाम</th><th>Result</th><th>Unit</th><th>Reference Range</th><th>Status</th></tr></thead>
+          <tbody id="tbody_${cIdx}"></tbody>
+        </table>
+      </div>`;
+    containerEl.appendChild(card);
+  });
+
+  // Populate Rows
+  allTests.forEach((t, i) => {
+    const cIdx = categories.indexOf(t[0]);
+    const tbody = document.getElementById(`tbody_${cIdx}`);
+    const tr = document.createElement('tr');
+    const isNum = t[8] === 'num';
+    tr.innerHTML = `
+      <td>${t[1]}</td>
+      <td><input type="${isNum ? 'number' : 'text'}" ${isNum ? 'step="any" inputmode="decimal"' : ''} id="v${i}" placeholder="${isNum ? '—' : 'जैसे Negative'}"></td>
+      <td>${t[3]}</td>
+      <td class="range" id="r${i}"></td>
+      <td class="flag" id="s${i}">—</td>`;
+    tbody.appendChild(tr);
+    document.getElementById('v' + i).addEventListener('input', refresh);
+  });
+}
+
+function filterCat(cat, btn) {
+  activeCat = cat;
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.querySelectorAll('.cat-card').forEach(card => {
+    card.style.display = (cat === 'ALL' || card.dataset.cat === cat) ? 'block' : 'none';
+  });
+}
+
+function limits(t, sex) {
+  if (t[8] === 'txt') return [null, null];
+  return sex === 'F' ? [t[6], t[7]] : [t[4], t[5]];
+}
+
+function fmt(n) {
+  return Number(n).toLocaleString('en-IN', { maximumFractionDigits: 2 });
+}
+
+function getStatus(t, val, lo, hi) {
+  const v = val.trim();
+  if (v === '') return '—';
+  if (t[8] === 'txt') {
+    const lowV = v.toLowerCase();
+    if (lowV.includes('positive') || lowV.includes('reactive') || lowV.includes('present') || lowV.includes('+')) return 'ABNORMAL';
+    return 'NORMAL';
+  }
+  const n = Number(v);
+  if (isNaN(n)) return '—';
+  if (n < lo) return 'LOW';
+  if (n > hi) return 'HIGH';
+  return 'NORMAL';
+}
+
+function refresh() {
+  const sex = document.getElementById('sex').value;
+  let diffSum = 0, diffEntered = false;
+
+  allTests.forEach((t, i) => {
+    const [lo, hi] = limits(t, sex);
+    const v = document.getElementById('v' + i).value;
+    const s = getStatus(t, v, lo, hi);
+    const rEl = document.getElementById('r' + i);
+    const sEl = document.getElementById('s' + i);
+
+    rEl.textContent = (t[8] === 'txt') ? t[9] : `${fmt(lo)} – ${fmt(hi)}`;
+    sEl.textContent = s;
+    sEl.className = 'flag ' + ((s === 'HIGH' || s === 'ABNORMAL') ? 'high' : s === 'LOW' ? 'low' : s === 'NORMAL' ? 'normal' : '');
+
+    if (['NEUT', 'LYMPH', 'MONO', 'EOS', 'BASO'].includes(t[2]) && v !== '') {
+      diffSum += Number(v) || 0;
+      diffEntered = true;
+    }
+  });
+
+  const badge = document.getElementById('diffBadge');
+  if (badge) {
+    badge.textContent = `Differential Sum: ${Math.round(diffSum * 10) / 10}%`;
+    badge.className = 'diff-badge ' + (!diffEntered ? '' : (Math.abs(diffSum - 100) < 0.1 ? 'diff-ok' : 'diff-warn'));
+  }
+}
+
+function esc(s) {
+  return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+function renderQR(qrText) {
+  const qrBox = document.getElementById('qr');
+  qrBox.innerHTML = '';
+  if (window.QRCode) {
+    new QRCode(qrBox, { text: qrText, width: 95, height: 95 });
+    return;
+  }
+  const script = document.createElement('script');
+  script.src = 'https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js';
+  script.onload = () => new QRCode(qrBox, { text: qrText, width: 95, height: 95 });
+  script.onerror = () => { qrBox.textContent = 'QR offline'; };
+  document.head.appendChild(script);
+}
+
+function makeReport() {
+  const name = document.getElementById('name').value.trim();
+  if (!name) { alert('कृपया मरीज का नाम भरें।'); return; }
+
+  const id = document.getElementById('pid').value.trim() || ('MKD-' + Date.now().toString().slice(-7));
+  const sex = document.getElementById('sex').value;
+
+  document.getElementById('meta').innerHTML = `
+    <div><b>Patient Name:</b> ${esc(name)}</div>
+    <div><b>Report ID:</b> ${esc(id)}</div>
+    <div><b>Age / Sex:</b> ${esc(document.getElementById('age').value || '—')} Yrs / ${esc(document.getElementById('sex').selectedOptions[0].text)}</div>
+    <div><b>Report Date:</b> ${esc(document.getElementById('date').value)}</div>
+    <div style="grid-column:1/-1"><b>Referred By:</b> ${esc(document.getElementById('doctor').value || 'Self / Direct')}</div>`;
+
+  let body = '';
+  const activePanels = [];
+
+  categories.forEach(cat => {
+    let catRows = '';
+    allTests.forEach((t, i) => {
+      if (t[0] !== cat) return;
+      const v = document.getElementById('v' + i).value.trim();
+      if (v === '') return;
+
+      const [lo, hi] = limits(t, sex);
+      const s = getStatus(t, v, lo, hi);
+      const refStr = (t[8] === 'txt') ? t[9] : `${fmt(lo)} – ${fmt(hi)}`;
+      const cls = (s === 'HIGH' || s === 'ABNORMAL') ? 'high' : s === 'LOW' ? 'low' : 'normal';
+
+      catRows += `<tr>
+        <td>${esc(t[1])}</td>
+        <td><b>${esc(v)}</b></td>
+        <td>${esc(t[3])}</td>
+        <td>${esc(refStr)}</td>
+        <td class="flag ${cls}">${s}</td>
+      </tr>`;
+    });
+
+    if (catRows) {
+      activePanels.push(cat.split(' (')[0]);
+      body += `<tr class="rep-cat-row"><td colspan="5">${esc(cat)}</td></tr>` + catRows;
+    }
+  });
+
+  if (!body) {
+    alert('कृपया कम से कम एक टेस्ट का परिणाम (Result) भरें।');
+    return;
+  }
+
+  document.getElementById('repTitle').textContent = activePanels.length === 1
+    ? activePanels[0].toUpperCase() + ' REPORT'
+    : 'PATHOLOGY INVESTIGATION REPORT (' + activePanels.join(', ') + ')';
+
+  document.getElementById('reportRows').innerHTML = body;
+  renderQR('Report ID: ' + id);
+
+  document.getElementById('entry').style.display = 'none';
+  document.getElementById('report').style.display = 'block';
+  window.scrollTo(0, 0);
+}
+
+function backToEdit() {
+  document.getElementById('entry').style.display = 'block';
+  document.getElementById('report').style.display = 'none';
+  window.scrollTo(0, 0);
+}
+
+function resetForm() {
+  if (confirm('सभी भरी हुई जानकारी साफ करें?')) {
+    document.querySelectorAll('#entry input').forEach(x => { if (x.type !== 'date') x.value = ''; });
+    document.getElementById('sex').value = 'M';
+    refresh();
+  }
+}
+
+buildUI();
+document.getElementById('date').value = new Date().toISOString().slice(0, 10);
+refresh();
+</script>
+</body>
+</html>
