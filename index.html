@@ -37,6 +37,8 @@ td input{padding:7px 9px;margin:0;min-width:85px}
 .actions{display:flex;gap:9px;flex-wrap:wrap}
 button.primary{border:0;border-radius:10px;padding:12px 18px;background:var(--blue);color:#fff;font-weight:700;font-size:14px;cursor:pointer}
 button.secondary{border:0;border-radius:10px;padding:12px 18px;background:#e7eff3;color:#21465c;font-weight:700;font-size:14px;cursor:pointer}
+.custom-test-box{border:1px dashed #9fc0cf;background:#f7fbfd;border-radius:10px;padding:12px;margin-top:12px}
+.custom-test-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;align-items:end;margin-top:8px}
 #report{display:none}
 .report-head{text-align:center;border-bottom:3px solid var(--green);padding-bottom:10px}
 .report-head h1{margin:0;color:var(--blue);font-size:25px}
@@ -53,7 +55,8 @@ button.secondary{border:0;border-radius:10px;padding:12px 18px;background:#e7eff
 .bill-summary{margin-top:12px;padding:12px;background:#edf4f7;border-radius:10px;display:flex;gap:18px;flex-wrap:wrap;font-weight:700}
 
 .bill-pick-table th:first-child,.bill-pick-table td:first-child{width:64px;text-align:center}
-.bill-pick-table input[type=checkbox]{width:18px;height:18px;margin:0}
+.bill-pick-table select{width:105px;min-width:95px;padding:7px;margin:0}
+@media(max-width:650px){.panel-search-row{grid-template-columns:1fr 1fr!important}.panel-search-row button{min-height:42px}.custom-test-grid{grid-template-columns:1fr 1fr}}
 .bill-pick-table input[type=number]{width:120px;min-width:90px;margin:0}
 .bill-head h1{font-size:23px}
 .bill-head p{margin:3px}
@@ -76,7 +79,9 @@ button.secondary{border:0;border-radius:10px;padding:12px 18px;background:#e7eff
   body.print-report #report{display:block!important}
   body.print-report #billReceipt{display:none!important}
   .panel{border:0;box-shadow:none;padding:0}
-  .report-head{margin-top:0}\n  .bill-head{margin-top:0}\n  .bill-pick-wrap{display:block}
+  .report-head{margin-top:0}
+  .bill-head{margin-top:0}
+  .bill-pick-wrap{display:block}
   .rep-cat-row td{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
 </style>
@@ -110,12 +115,29 @@ button.secondary{border:0;border-radius:10px;padding:12px 18px;background:#e7eff
  </div>
 
  <h2 style="margin-top:20px">बिलिंग विवरण (Billing & Payment)</h2>
- <p class="small">जिन टेस्ट का Rate भरेंगे, वे बिल में शामिल होंगे। पहले बिल बनाएं, उसके बाद रिपोर्ट के Results भरें।</p>
- <h3 style="margin:14px 0 6px;color:var(--green)">टेस्ट चुनें और रेट डालें (Select Tests & Enter Rates)</h3>
+ <p class="small">CBC, LFT, KFT जैसे पूरे टेस्ट पैनल खोजें, चुनें और सामने Amount डालें। रिपोर्ट में केवल वही टेस्ट आएंगे जो बिल में जुड़े हैं।</p>
+ <h3 style="margin:14px 0 6px;color:var(--green)">टेस्ट पैनल खोजें (Search Test Panel)</h3>
+ <div class="panel-search-row" style="display:grid;grid-template-columns:minmax(180px,2fr) minmax(150px,2fr) minmax(110px,1fr) auto;gap:8px;align-items:end;margin:12px 0">
+  <label>टेस्ट का नाम लिखें<input id="panelSearch" type="search" placeholder="CBC, LFT, KFT, Lipid Profile..." oninput="filterBillingPanels()"></label>
+  <label>पैनल चुनें<select id="panelChoice"><option value="">पहले टेस्ट खोजें</option></select></label>
+  <label>Amount (₹)<input id="panelAmount" type="number" min="0" step="0.01" placeholder="रेट"></label>
+  <button type="button" class="primary" onclick="addBillingPanel()">Add Panel</button>
+ </div>
+
+ <div class="custom-test-box">
+  <div style="font-weight:700;color:var(--blue);font-size:14px">लिस्ट में टेस्ट का नाम नहीं है? यहाँ नया टेस्ट जोड़ें (Add Custom Test to Bill)</div>
+  <div class="custom-test-grid">
+   <label>नया टेस्ट / पैनल का नाम *<input id="customTestName" type="text" placeholder="जैसे Vitamin D, CRP, RA Factor"></label>
+   <label>Amount (₹) *<input id="customTestAmount" type="number" min="0" step="0.01" placeholder="रेट"></label>
+   <label>Unit / Ref. Range (वैकल्पिक)<input id="customTestRef" type="text" placeholder="जैसे ng/mL | Negative"></label>
+   <button type="button" class="primary" onclick="addCustomTestToBill()">+ Add New Test</button>
+  </div>
+ </div>
+
  <div class="bill-pick-wrap" style="overflow-x:auto;margin:12px 0">
   <table class="bill-pick-table">
-   <thead><tr><th>चुनें</th><th>Test Name</th><th>Amount (₹)</th></tr></thead>
-   <tbody id="billingTestList"></tbody>
+   <thead><tr><th>Selected Test Panel</th><th>Amount (₹)</th><th>Action</th></tr></thead>
+   <tbody id="billingTestList"><tr><td colspan="3">अभी कोई टेस्ट पैनल नहीं चुना गया है।</td></tr></tbody>
   </table>
  </div>
  <div class="bill-tools">
@@ -131,7 +153,7 @@ button.secondary{border:0;border-radius:10px;padding:12px 18px;background:#e7eff
  </div>
 
  <h2 id="reportEntryHeading" style="margin-top:18px;display:none">पैथोलॉजी टेस्ट एंट्री (Pathology Parameters)</h2>
- <p id="reportEntryHelp" class="small" style="display:none">बिल में चुने गए टेस्ट के Results भरें।</p>
+ <p id="reportEntryHelp" class="small" style="display:none">केवल बिल में चुने गए टेस्ट के Results भरें।</p>
 
  <div class="tabs" id="catTabs" style="display:none"></div>
  <div id="panelsContainer" style="display:none"></div>
@@ -245,28 +267,45 @@ const allTests = [
   ['Serology & Urine Routine', 'Urine RBCs', 'URBC', '/HPF', 0, 2, 0, 2, 'num']
 ];
 
-const categories = [...new Set(allTests.map(t => t[0]))];
+let categories = [...new Set(allTests.map(t => t[0]))];
 const tabsEl = document.getElementById('catTabs');
 const containerEl = document.getElementById('panelsContainer');
 let activeCat = 'ALL';
+let selectedBillPanels = {};
+
+function getBilledCategories() {
+  return categories.filter(cat => Object.prototype.hasOwnProperty.call(selectedBillPanels, cat));
+}
 
 function buildUI() {
-  // Build Filter Tabs
-  let tabHtml = `<button type="button" class="tab-btn active" onclick="filterCat('ALL', this)">सभी टेस्ट (All Panels)</button>`;
-  categories.forEach(cat => {
-    tabHtml += `<button type="button" class="tab-btn" onclick="filterCat('${cat}', this)">${cat.split(' (')[0]}</button>`;
+  const billedCats = getBilledCategories();
+  if (!billedCats.includes(activeCat) && activeCat !== 'ALL') {
+    activeCat = 'ALL';
+  }
+
+  let tabHtml = `<button type="button" class="tab-btn ${activeCat === 'ALL' ? 'active' : ''}" onclick="filterCat('ALL', this)">सभी बिल टेस्ट (${billedCats.length})</button>`;
+  billedCats.forEach(cat => {
+    const isActive = activeCat === cat ? 'active' : '';
+    tabHtml += `<button type="button" class="tab-btn ${isActive}" data-cat="${esc(cat)}" onclick="filterCatByIndex(this)">${esc(cat.split(' (')[0])}</button>`;
   });
   tabsEl.innerHTML = tabHtml;
 
-  // Build Category Tables
-  categories.forEach((cat, cIdx) => {
+  containerEl.innerHTML = '';
+  if (!billedCats.length) {
+    containerEl.innerHTML = '<div class="cat-card"><p class="small" style="margin:0">बिल में कोई टेस्ट नहीं जुड़ा है। कृपया पहले बिल में टेस्ट जोड़ें।</p></div>';
+    return;
+  }
+
+  billedCats.forEach((cat) => {
+    const cIdx = categories.indexOf(cat);
     const card = document.createElement('div');
     card.className = 'cat-card';
     card.dataset.cat = cat;
+    card.style.display = (activeCat === 'ALL' || activeCat === cat) ? 'block' : 'none';
     const isCBC = cat.startsWith('CBC');
     card.innerHTML = `
       <div class="cat-header">
-        <h3>${cat}</h3>
+        <h3>${esc(cat)}</h3>
         ${isCBC ? '<span id="diffBadge" class="diff-badge">Differential Sum: 0%</span>' : ''}
       </div>
       <div style="overflow-x:auto">
@@ -278,30 +317,39 @@ function buildUI() {
     containerEl.appendChild(card);
   });
 
-  // Populate Rows
   allTests.forEach((t, i) => {
+    if (!Object.prototype.hasOwnProperty.call(selectedBillPanels, t[0])) return;
     const cIdx = categories.indexOf(t[0]);
     const tbody = document.getElementById(`tbody_${cIdx}`);
+    if (!tbody) return;
     const tr = document.createElement('tr');
     const isNum = t[8] === 'num';
+    const prevVal = t._val || '';
     tr.innerHTML = `
-      <td>${t[1]}</td>
-      <td><input type="${isNum ? 'number' : 'text'}" ${isNum ? 'step="any" inputmode="decimal"' : ''} id="v${i}" placeholder="${isNum ? '—' : 'जैसे Negative'}"></td>
-      <td>${t[3]}</td>
+      <td>${esc(t[1])}</td>
+      <td><input type="${isNum ? 'number' : 'text'}" ${isNum ? 'step="any" inputmode="decimal"' : ''} id="v${i}" value="${esc(prevVal)}" placeholder="${isNum ? '—' : 'जैसे Negative'}"></td>
+      <td>${esc(t[3])}</td>
       <td class="range" id="r${i}"></td>
       <td class="flag" id="s${i}">—</td>`;
     tbody.appendChild(tr);
-    document.getElementById('v' + i).addEventListener('input', refresh);
+    document.getElementById('v' + i).addEventListener('input', (e) => {
+      t._val = e.target.value;
+      refresh();
+    });
   });
 }
 
 function filterCat(cat, btn) {
   activeCat = cat;
   document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-  btn.classList.add('active');
+  if (btn) btn.classList.add('active');
   document.querySelectorAll('.cat-card').forEach(card => {
     card.style.display = (cat === 'ALL' || card.dataset.cat === cat) ? 'block' : 'none';
   });
+}
+
+function filterCatByIndex(btn) {
+  filterCat(btn.dataset.cat, btn);
 }
 
 function limits(t, sex) {
@@ -333,13 +381,17 @@ function refresh() {
   let diffSum = 0, diffEntered = false;
 
   allTests.forEach((t, i) => {
-    const [lo, hi] = limits(t, sex);
-    const v = document.getElementById('v' + i).value;
-    const s = getStatus(t, v, lo, hi);
     const rEl = document.getElementById('r' + i);
     const sEl = document.getElementById('s' + i);
+    const vInput = document.getElementById('v' + i);
+    if (!rEl || !sEl || !vInput) return;
 
-    rEl.textContent = (t[8] === 'txt') ? t[9] : `${fmt(lo)} – ${fmt(hi)}`;
+    const [lo, hi] = limits(t, sex);
+    const v = vInput.value;
+    t._val = v;
+    const s = getStatus(t, v, lo, hi);
+
+    rEl.textContent = (t[8] === 'txt') ? (t[9] || '—') : `${fmt(lo)} – ${fmt(hi)}`;
     sEl.textContent = s;
     sEl.className = 'flag ' + ((s === 'HIGH' || s === 'ABNORMAL') ? 'high' : s === 'LOW' ? 'low' : s === 'NORMAL' ? 'normal' : '');
 
@@ -382,6 +434,12 @@ function makeReport() {
   const name = document.getElementById('name').value.trim();
   if (!name) { alert('कृपया मरीज का नाम भरें।'); return; }
 
+  const billedCats = getBilledCategories();
+  if (!billedCats.length) {
+    alert('बिल में कोई टेस्ट नहीं जुड़ा है।');
+    return;
+  }
+
   const id = document.getElementById('pid').value.trim() || ('MKD-' + Date.now().toString().slice(-7));
   const sex = document.getElementById('sex').value;
 
@@ -395,21 +453,22 @@ function makeReport() {
   let body = '';
   const activePanels = [];
 
-  categories.forEach(cat => {
+  billedCats.forEach(cat => {
     let catRows = '';
     allTests.forEach((t, i) => {
       if (t[0] !== cat) return;
-      const v = document.getElementById('v' + i).value.trim();
-      if (v === '') return;
+      const vEl = document.getElementById('v' + i);
+      const rawVal = vEl ? vEl.value.trim() : (t._val || '').trim();
+      const displayVal = rawVal !== '' ? rawVal : 'Pending';
 
       const [lo, hi] = limits(t, sex);
-      const s = getStatus(t, v, lo, hi);
-      const refStr = (t[8] === 'txt') ? t[9] : `${fmt(lo)} – ${fmt(hi)}`;
-      const cls = (s === 'HIGH' || s === 'ABNORMAL') ? 'high' : s === 'LOW' ? 'low' : 'normal';
+      const s = rawVal !== '' ? getStatus(t, rawVal, lo, hi) : '—';
+      const refStr = (t[8] === 'txt') ? (t[9] || '—') : `${fmt(lo)} – ${fmt(hi)}`;
+      const cls = (s === 'HIGH' || s === 'ABNORMAL') ? 'high' : s === 'LOW' ? 'low' : s === 'NORMAL' ? 'normal' : '';
 
       catRows += `<tr>
         <td>${esc(t[1])}</td>
-        <td><b>${esc(v)}</b></td>
+        <td><b>${esc(displayVal)}</b></td>
         <td>${esc(t[3])}</td>
         <td>${esc(refStr)}</td>
         <td class="flag ${cls}">${s}</td>
@@ -423,7 +482,7 @@ function makeReport() {
   });
 
   if (!body) {
-    alert('कृपया कम से कम एक टेस्ट का परिणाम (Result) भरें।');
+    alert('रिपोर्ट के लिए कोई टेस्ट उपलब्ध नहीं है।');
     return;
   }
 
@@ -440,38 +499,137 @@ function makeReport() {
 }
 
 function money(n) { return (Number(n) || 0).toLocaleString('en-IN', {minimumFractionDigits:2, maximumFractionDigits:2}); }
+
 function buildBillingList() {
-  const tbody=document.getElementById('billingTestList');
-  tbody.innerHTML=allTests.map((t,i)=>`<tr>
-    <td><input type="checkbox" id="pick${i}" aria-label="Select ${esc(t[1])}" onchange="updateBilling()"></td>
-    <td>${esc(t[1])}</td>
-    <td><input type="number" min="0" step="0.01" id="price${i}" value="0" aria-label="${esc(t[1])} rate" oninput="updateBilling()"></td>
-  </tr>`).join('');
+  const choice=document.getElementById('panelChoice');
+  choice.innerHTML='<option value="">पैनल चुनें</option>'+categories.map((cat,i)=>`<option value="${i}">${esc(cat)}</option>`).join('');
+  renderBillingPanels();
 }
+
+function filterBillingPanels() {
+  const q=document.getElementById('panelSearch').value.trim().toLowerCase();
+  const choice=document.getElementById('panelChoice');
+  const matches=categories.map((cat,i)=>({cat,i})).filter(x=>
+    !q || x.cat.toLowerCase().includes(q) ||
+    (q==='cbc' && x.cat.toLowerCase().startsWith('cbc')) ||
+    (q==='lft' && x.cat.toLowerCase().includes('liver function')) ||
+    (q==='kft' && x.cat.toLowerCase().includes('kidney function')) ||
+    (q==='tft' && x.cat.toLowerCase().includes('thyroid'))
+  );
+  choice.innerHTML='<option value="">पैनल चुनें</option>'+matches.map(x=>`<option value="${x.i}">${esc(x.cat)}</option>`).join('');
+  if(matches.length===1) choice.value=String(matches[0].i);
+}
+
+function addBillingPanel() {
+  const value=document.getElementById('panelChoice').value;
+  const amount=Math.max(0,Number(document.getElementById('panelAmount').value)||0);
+  if(value===''){alert('पहले टेस्ट पैनल खोजकर चुनें।');return;}
+  if(amount<=0){alert('कृपया इस पैनल का Amount डालें।');return;}
+  const cat=categories[Number(value)];
+  selectedBillPanels[cat]=amount;
+  document.getElementById('panelSearch').value='';
+  document.getElementById('panelChoice').value='';
+  document.getElementById('panelAmount').value='';
+  filterBillingPanels();
+  renderBillingPanels();
+  updateBilling();
+}
+
+function addCustomTestToBill() {
+  const nameInput = document.getElementById('customTestName');
+  const amtInput = document.getElementById('customTestAmount');
+  const refInput = document.getElementById('customTestRef');
+
+  const testName = nameInput.value.trim();
+  const amount = Math.max(0, Number(amtInput.value) || 0);
+  const refRaw = refInput.value.trim();
+
+  if (!testName) {
+    alert('कृपया नए टेस्ट का नाम लिखें।');
+    nameInput.focus();
+    return;
+  }
+  if (amount <= 0) {
+    alert('कृपया इस नए टेस्ट का Amount (₹) डालें।');
+    amtInput.focus();
+    return;
+  }
+
+  let unit = '—';
+  let refText = 'As per Lab SOP';
+  let numRange = null;
+
+  if (refRaw) {
+    const parts = refRaw.split('|').map(s => s.trim());
+    if (parts.length >= 2) {
+      unit = parts[0] || '—';
+      refText = parts[1] || 'As per Lab SOP';
+    } else if (/^\d+(\.\d+)?\s*[-–]\s*\d+(\.\d+)?$/.test(refRaw)) {
+      const nums = refRaw.split(/[-–]/).map(n => Number(n.trim()));
+      numRange = [nums[0], nums[1]];
+      refText = `${nums[0]} – ${nums[1]}`;
+    } else {
+      refText = refRaw;
+    }
+  }
+
+  const categoryName = categories.includes(testName) ? testName : testName;
+  if (!categories.includes(categoryName)) {
+    categories.push(categoryName);
+  }
+
+  const code = testName.toUpperCase().replace(/[^A-Z0-9]+/g, '_').slice(0, 12) || 'CUSTOM';
+  if (numRange) {
+    allTests.push([categoryName, testName, code, unit, numRange[0], numRange[1], numRange[0], numRange[1], 'num']);
+  } else {
+    allTests.push([categoryName, testName, code, unit, null, null, null, null, 'txt', refText]);
+  }
+
+  selectedBillPanels[categoryName] = amount;
+
+  nameInput.value = '';
+  amtInput.value = '';
+  refInput.value = '';
+
+  filterBillingPanels();
+  renderBillingPanels();
+  updateBilling();
+  alert(`"${testName}" बिल में जुड़ गया है।`);
+}
+
+function removeBillingPanel(cat) {
+  delete selectedBillPanels[cat];
+  renderBillingPanels();
+  updateBilling();
+}
+
+function renderBillingPanels() {
+  const tbody=document.getElementById('billingTestList');
+  const entries=Object.entries(selectedBillPanels);
+  tbody.innerHTML=entries.length ? entries.map(([cat,amount])=>`<tr><td>${esc(cat)}</td><td>₹ ${money(amount)}</td><td><button type="button" class="secondary" onclick="removeBillingPanel(${JSON.stringify(cat).replace(/"/g,'&quot;')})">Remove</button></td></tr>`).join('') : '<tr><td colspan="3">अभी कोई टेस्ट पैनल नहीं चुना गया है।</td></tr>';
+}
+
 function billData() {
-  let items = [];
-  allTests.forEach((t,i) => {
-    const selected=document.getElementById('pick'+i)?.checked;
-    const rate=Math.max(0,Number(document.getElementById('price'+i)?.value)||0);
-    if(selected) items.push({index:i,name:t[1],rate,amount:rate});
-  });
+  const items=Object.entries(selectedBillPanels).map(([category,amount])=>({category,name:category,rate:Number(amount)||0,amount:Number(amount)||0}));
   const subtotal=items.reduce((a,x)=>a+x.amount,0);
   const discount=Math.min(subtotal,Math.max(0,Number(document.getElementById('discount').value)||0));
   const net=Math.max(0,subtotal-discount);
   const received=Math.min(net,Math.max(0,Number(document.getElementById('received').value)||0));
   return {items,subtotal,discount,net,received,due:net-received};
 }
+
 function updateBilling() {
   const b=billData();
   document.getElementById('billSubtotal').textContent=money(b.subtotal);
   document.getElementById('billNet').textContent=money(b.net);
   document.getElementById('billDue').textContent=money(b.due);
 }
+
 function makeBill() {
   const name=document.getElementById('name').value.trim();
   const b=billData();
   if(!name){alert('कृपया मरीज का नाम भरें।');return;}
-  if(!b.items.length){alert('बिल बनाने के लिए टेस्ट के Rate भरें।');return;}
+  if(!b.items.length){alert('बिल बनाने के लिए कम से कम एक टेस्ट या पैनल जोड़ें।');return;}
   const id=document.getElementById('pid').value.trim() || ('MKD-'+Date.now().toString().slice(-7));
   document.getElementById('billMeta').className='bill-meta-grid';
   document.getElementById('billMeta').innerHTML=`<div>Receipt No. : <b>${esc(id)}</b></div><div>Date : <b>${esc(document.getElementById('billDate').value)}</b></div><div>Receive With Thanks from : <b>${esc(name)}</b></div><div>Lab. No. : <b>${esc(id)}</b></div><div>Referred Name : <b>${esc(document.getElementById('doctor').value||'Self / Direct')}</b></div><div>Age/Sex : <b>${esc(document.getElementById('age').value||'—')} Years / ${esc(document.getElementById('sex').selectedOptions[0].text)}</b></div><div>Total Amount : <b>₹ ${money(b.subtotal)}</b></div><div>Net Amount : <b>₹ ${money(b.net)}</b></div><div>Discount : <b>₹ ${money(b.discount)}</b></div><div>Advance : <b>₹ ${money(b.received)}</b></div>`;
@@ -481,15 +639,19 @@ function makeBill() {
   billGenerated = true;
   document.getElementById('entry').style.display='none';document.getElementById('report').style.display='none';document.getElementById('billReceipt').style.display='block';window.scrollTo(0,0);
 }
+
 function printBill(){document.body.classList.remove('print-report');document.body.classList.add('print-bill');window.print();}
 function printReport(){document.body.classList.remove('print-bill');document.body.classList.add('print-report');window.print();}
-function backFromBill(){document.body.classList.remove('print-bill');document.getElementById('entry').style.display='block';document.getElementById('billReceipt').style.display='none';const h=[...document.querySelectorAll('#entry h2')].find(x=>x.textContent.includes('Billing & Payment'));if(h){let n=h;for(let i=0;i<4&&n;i++){n.style.display='';n=n.nextElementSibling;}}window.scrollTo(0,0);}
+function backFromBill(){document.body.classList.remove('print-bill');document.getElementById('entry').style.display='block';document.getElementById('billReceipt').style.display='none';const h=[...document.querySelectorAll('#entry h2')].find(x=>x.textContent.includes('Billing & Payment'));if(h){let n=h;for(let i=0;i<5&&n;i++){n.style.display='';n=n.nextElementSibling;}}window.scrollTo(0,0);}
+
 function proceedToReport(){
   document.body.classList.remove('print-bill');
   document.getElementById('billReceipt').style.display='none';
   document.getElementById('entry').style.display='block';
   const billingHeading=[...document.querySelectorAll('#entry h2')].find(h=>h.textContent.includes('Billing & Payment'));
-  if(billingHeading){ let node=billingHeading; for(let i=0;i<4 && node;i++){node.style.display='none';node=node.nextElementSibling;} }
+  if(billingHeading){ let node=billingHeading; for(let i=0;i<5 && node;i++){node.style.display='none';node=node.nextElementSibling;} }
+  buildUI();
+  refresh();
   document.getElementById('reportEntryHeading').style.display='';
   document.getElementById('reportEntryHelp').style.display='';
   document.getElementById('catTabs').style.display='flex';
@@ -511,16 +673,20 @@ function backToEdit() {
 function resetForm() {
   if (confirm('सभी भरी हुई जानकारी साफ करें?')) {
     document.querySelectorAll('#entry input').forEach(x => { if (x.type !== 'date') x.value = ''; });
+    allTests.forEach(t => { delete t._val; });
+    selectedBillPanels = {};
     billGenerated = false;
     document.getElementById('sex').value = 'M';
-    document.querySelectorAll('#entry .rate-input').forEach(x=>x.value='0');
-    document.getElementById('discount').value='0';document.getElementById('received').value='0';
+    document.getElementById('discount').value='0';
+    document.getElementById('received').value='0';
+    renderBillingPanels();
+    buildUI();
     refresh();
   }
 }
 
-buildUI();
 buildBillingList();
+buildUI();
 document.getElementById('date').value = new Date().toISOString().slice(0, 10);
 document.getElementById('billDate').value = new Date().toISOString().slice(0, 10);
 refresh();
